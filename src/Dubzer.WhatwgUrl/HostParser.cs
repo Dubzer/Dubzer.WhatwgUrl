@@ -111,12 +111,6 @@ internal static class HostParser
 
         return Result<string>.Success(sb.ToString());
     }
-    // characters that are not allowed for executing fast path
-#if NET9_0_OR_GREATER
-    private static readonly SearchValues<string> FastPathInvalid = SearchValues.Create(["%", "--"], StringComparison.Ordinal);
-#else
-    private static readonly SearchValues<char> FastPathInvalid = SearchValues.Create("-%");
-#endif
 
     // https://url.spec.whatwg.org/#host-parsing
     public static Result<HostParseResult> Parse(ReadOnlySpan<char> inputSpan, bool isOpaque)
@@ -136,35 +130,9 @@ internal static class HostParser
         if (isOpaque)
             return MaterializedHost(ParseOpaqueHost(inputSpan));
 
-        var asciiFastPath = false;
-        // the fast path is valid when we don't need to do any punycode decoding
-        if (Ascii.IsValid(inputSpan))
-        {
-#if NET9_0_OR_GREATER
-            asciiFastPath = !inputSpan.ContainsAny(FastPathInvalid);
-#else
-
-            var currentIndex = 0;
-            while (true)
-            {
-                var slice = inputSpan[currentIndex..];
-                var index = slice.IndexOfAny(FastPathInvalid);
-
-                if (index == -1)
-                {
-                    asciiFastPath = true;
-                    break;
-                }
-
-                if (slice[index] == '%' ||
-                    // span[index..] is ['-', '-', ..]
-                    slice[index] == '-' && slice.Length > index + 1 && slice[index + 1] == '-')
-                    break;
-
-                currentIndex += index + 1;
-            }
-#endif
-        }
+        // An ASCII domain is only lowercased, regardless of the result of Unicode ToASCII,
+        // so the fast path is valid as long as there's nothing to percent-decode.
+        var asciiFastPath = Ascii.IsValid(inputSpan) && !inputSpan.Contains('%');
 
         string? asciiDomainString = null;
         scoped ReadOnlySpan<char> asciiDomainSpan;
@@ -188,7 +156,11 @@ internal static class HostParser
             // 4.Let domain be the result of running UTF-8 decode without BOM on the percent-decoding of input.
             var domain = PercentEncoding.PercentDecode(inputSpan.ToString());
 
-            var asciiDomain = Idna.ToAscii(domain);
+            // If domain is an ASCII string, the result is domain lowercased,
+            // even if Unicode ToASCII would fail (e.g. on an invalid Punycode label)
+            var asciiDomain = Ascii.IsValid(domain)
+                ? domain.ToLowerInvariant()
+                : Idna.ToAscii(domain);
             if (string.IsNullOrEmpty(asciiDomain))
                 return Result<HostParseResult>.Failure(UrlErrorCode.DomainToAscii);
 
