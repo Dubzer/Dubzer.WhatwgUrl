@@ -91,6 +91,24 @@ public class DomUrlTests
         Assert.Equal(expected, domUrl.ToString());
     }
 
+    // https://url.spec.whatwg.org/#concept-domain-parser:
+    // an ASCII domain is lowercased regardless of the outcome of Unicode ToASCII
+    [Theory]
+    [InlineData("https://xn--/", "https://xn--/")]
+    [InlineData("file://xn--/p", "file://xn--/p")]
+    [InlineData("https://xn--a/x", "https://xn--a/x")]
+    [InlineData("https://xn--8i7caa/", "https://xn--8i7caa/")]
+    [InlineData("https://xn--1ug.example/x", "https://xn--1ug.example/x")]
+    [InlineData("http://a.b.c.XN--pokxncvks", "http://a.b.c.xn--pokxncvks/")]
+    [InlineData("http://10.0.0.xN--pokxncvks", "http://10.0.0.xn--pokxncvks/")]
+    [InlineData("https://EX%41MPLE.xn--pokxncvks/", "https://example.xn--pokxncvks/")]
+    public void AsciiDomainWithInvalidPunycode(string input, string expectedHref)
+    {
+        Assert.Equal(expectedHref, new DomUrl(input).Href);
+        Assert.True(DomUrl.TryCreate(input, out var domUrl));
+        Assert.Equal(expectedHref, domUrl!.Href);
+    }
+
     [Fact]
     public void DomUrlAsBaseInConstructor()
     {
