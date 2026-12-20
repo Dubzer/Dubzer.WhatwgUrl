@@ -1,9 +1,7 @@
-﻿using System.Collections.Generic;
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using Argon;
 using Dubzer.WhatwgUrl.Tests.Models;
-using Dubzer.WhatwgUrl.Uts46;
 using Xunit;
 
 namespace Dubzer.WhatwgUrl.Tests;
@@ -19,7 +17,7 @@ public class IdnaTests
 
     [Theory]
     [MemberData(nameof(Cases))]
-    public void ToAscii(Uts46TestCase testCase)
+    public void ParseHost(Uts46TestCase testCase)
     {
         _output.WriteLine($"Input: {testCase.Input}");
         if (testCase.Comment != null)
@@ -27,18 +25,21 @@ public class IdnaTests
             _output.WriteLine($"Comment: {testCase.Comment}");
         }
 
-        var result = Idna.ToAscii(testCase.Input);
+        var result = HostParser.Parse(testCase.Input, isOpaque: false);
 
-        Assert.Equal(testCase.Output, result);
+        if (testCase.Output == null)
+        {
+            Assert.False(result);
+            return;
+        }
+
+        Assert.True(result);
+        Assert.Equal(testCase.Output, result.Value.ToComponent(testCase.Input).GetString(testCase.Input));
     }
 
-    public static IEnumerable<object[]> Cases()
-    {
-        var file = File.ReadAllText("Resources/IdnaTestV2.json");
-        return JArray.Parse(file)
+    public static TheoryData<Uts46TestCase> Cases() =>
+        [.. JArray.Parse(File.ReadAllText("Resources/IdnaTestV2.json"))
             .Where(x => x.Type == JTokenType.Object)
-            .Select(x => x.ToObject<Uts46TestCase>())
-            .Select(static x => new object[] { x! });
-
-    }
+            .Select(x => x.ToObject<Uts46TestCase>()!)
+            .Where(x => !string.IsNullOrEmpty(x.Input))];
 }
