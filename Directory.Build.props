@@ -1,10 +1,12 @@
 <!--suppress MsbuildTargetFrameworkTagInspection -->
 <Project>
     <PropertyGroup>
-        <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+        <AnalysisMode>All</AnalysisMode>
         <IsPackable>false</IsPackable>
         <Nullable>enable</Nullable>
         <TargetFrameworks>net10.0</TargetFrameworks>
         <UseArtifactsOutput>true</UseArtifactsOutput>
+        <Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
+        <Verify_SponsorshipExemptionUntil>2027-12</Verify_SponsorshipExemptionUntil>
     </PropertyGroup>
 </Project>

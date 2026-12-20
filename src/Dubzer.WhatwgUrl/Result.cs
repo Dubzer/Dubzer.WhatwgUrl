@@ -12,7 +12,6 @@ public enum UrlErrorCode
     /// </summary>
     Unknown = 0,
     DomainToAscii = 1,
-    DomainToUnicode = 2,
     DomainInvalidCodePoint = 3,
     HostInvalidCodePoint = 4,
     Ipv4EmptyPart = 5,

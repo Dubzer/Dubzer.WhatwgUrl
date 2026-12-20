@@ -67,15 +67,14 @@ internal static class HostParser
 
         char lastChar;
         var end = input.Length;
-        // If the last item in parts is the empty string, then:
+        // 3. If the last item in parts is the empty string, then remove the last item from parts.
         if (input[^1] == '.')
         {
-            // If parts’s size is 1, then return false
+            // input is ".", so last is the empty string and neither step 5 nor 6 returns true
             if (input.Length <= 1)
                 return false;
 
             lastChar = input[^2];
-            // Remove the last item from parts.
             end--;
         }
         else
@@ -87,7 +86,7 @@ internal static class HostParser
         if (!char.IsAsciiHexDigit(lastChar) && lastChar is not ('x' or 'X'))
             return false;
 
-        // 1. Let parts be the result of strictly splitting input on U+002E (.).
+        // 2. Let parts be the result of strictly splitting input on U+002E (.).
         var lastPartOffset = input[..end].LastIndexOf('.');
 
         var lastPart = input[(lastPartOffset + 1)..end];
@@ -153,10 +152,11 @@ internal static class HostParser
         }
         else
         {
-            // 4.Let domain be the result of running UTF-8 decode without BOM on the percent-decoding of input.
+            // 5. Let domain be the result of running UTF-8 decode without BOM on the percent-decoding of input.
             var domain = PercentEncoding.PercentDecode(inputSpan.ToString());
 
-            // If domain is an ASCII string, the result is domain lowercased,
+            // 6. Let asciiDomain be the result of running domain parser with domain and false.
+            // Domain parser step 5: if domain is an ASCII string, the result is domain lowercased,
             // even if Unicode ToASCII would fail (e.g. on an invalid Punycode label)
             var asciiDomain = Ascii.IsValid(domain)
                 ? domain.ToLowerInvariant()
@@ -168,11 +168,12 @@ internal static class HostParser
             asciiDomainSpan = asciiDomain.AsSpan();
         }
 
-        // 7. If asciiDomain contains a forbidden domain code point, ..., return failure.
+        // Domain parser step 8: if result contains a forbidden domain code point, then return failure.
         if (asciiDomainSpan.ContainsAny(ForbiddenDomainCodePoints))
             return Result<HostParseResult>.Failure(UrlErrorCode.DomainInvalidCodePoint);
 
-        // Return IPv6 as a string here, unlike the spec,
+        // 8. If asciiDomain ends in a number, return the result of IPv4 parsing asciiDomain.
+        // Return IPv4 as a string here, unlike the spec,
         // which states to serialize a number to a string
         // only when serializing the host.
         if (EndsInANumber(asciiDomainSpan))

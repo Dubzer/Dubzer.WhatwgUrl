@@ -9,7 +9,7 @@
     <ItemGroup Label="References">
         <ProjectReference Include="..\Dubzer.WhatwgUrl.Tests\Dubzer.WhatwgUrl.Tests.csproj" />
         <ProjectReference Include="..\Dubzer.WhatwgUrl\Dubzer.WhatwgUrl.csproj" />
-        <PackageReference Include="BenchmarkDotNet" Version="0.15.6" />
+        <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     </ItemGroup>
 
     <ItemGroup>

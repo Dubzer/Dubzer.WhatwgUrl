@@ -70,7 +70,6 @@
     Boolean HasFlag(System.Enum),
     Dubzer.WhatwgUrl.UrlErrorCode DomainInvalidCodePoint,
     Dubzer.WhatwgUrl.UrlErrorCode DomainToAscii,
-    Dubzer.WhatwgUrl.UrlErrorCode DomainToUnicode,
     Dubzer.WhatwgUrl.UrlErrorCode FileInvalidWindowsDriveLetter,
     Dubzer.WhatwgUrl.UrlErrorCode FileInvalidWindowsDriveLetterHost,
     Dubzer.WhatwgUrl.UrlErrorCode HostInvalidCodePoint,

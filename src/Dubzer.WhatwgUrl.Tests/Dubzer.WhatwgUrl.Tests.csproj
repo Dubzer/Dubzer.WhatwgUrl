@@ -3,8 +3,6 @@
 		<TargetFrameworks>net8.0;net10.0</TargetFrameworks>
 		<OutputType>Exe</OutputType>
 		<NoWarn>$(NoWarn);CA1062;CA1054;CA1515</NoWarn>
-		<Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
-		<Verify_SponsorshipExemptionUntil>2027-12</Verify_SponsorshipExemptionUntil>
 	</PropertyGroup>
 
 	<ItemGroup Label="References">

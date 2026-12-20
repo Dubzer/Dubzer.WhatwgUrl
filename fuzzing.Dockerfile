@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 RUN dotnet tool install --global SharpFuzz.CommandLine
 ENV PATH="$PATH:/root/.dotnet/tools"
@@ -20,7 +20,7 @@ RUN sharpfuzz ./Dubzer.WhatwgUrl.dll
 FROM aflplusplus/aflplusplus:latest
 RUN wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh && \
     chmod +x dotnet-install.sh && \
-    ./dotnet-install.sh --channel 9.0 && \
+    ./dotnet-install.sh --channel 10.0 && \
     rm dotnet-install.sh
 
 ENV PATH="$PATH:/root/.dotnet"
