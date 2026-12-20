@@ -106,6 +106,8 @@ internal static class Ipv6Parser
                         var number = input[pointer].ParseHexNumber();
                         if (ipv4Piece == null)
                             ipv4Piece = number;
+                        else if (ipv4Piece == 0)
+                            return Result<string>.Failure(UrlErrorCode.Ipv4InIpv6InvalidCodePoint);
                         else
                             ipv4Piece = (short) (ipv4Piece.Value * 10 + number);
 
